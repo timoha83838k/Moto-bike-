@@ -15,10 +15,19 @@
     img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
     .header { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; border-bottom: 1px solid #222; }
     .logo { font-weight: 800; letter-spacing: 1px; color: #ff4d4d; }
+    .profile-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #171a20; border: 1px solid #2a2f38;
+      color: #bbb; text-decoration: none; transition: background .2s, color .2s;
+    }
+    .profile-btn:hover { background: #1c2028; color: #fff; }
+    .profile-btn svg { width: 22px; height: 22px; fill: currentColor; }
     main { max-width: 760px; margin: 0 auto; padding: 48px 24px; text-align: center; }
-    h2 { font-size: 2rem; margin-bottom: 18px; }
-    p { color: #c7c7c7; line-height: 1.6; margin-bottom: 18px; }
-    img { max-width: 100%; border-radius: 14px; margin-bottom: 18px; }
+    .result-card { display: flex; flex-direction: column; align-items: center; }
+    .result-card h2 { font-size: 2rem; margin-bottom: 18px; }
+    .result-card p { color: #c7c7c7; line-height: 1.6; margin-bottom: 18px; }
+    .result-card img { max-width: 100%; border-radius: 14px; margin-top: 12px; }
     .btn { display: inline-block; background: #333; color: #fff; text-decoration: none; padding: 15px 36px; border-radius: 12px; font-weight: 700; font-size: 1rem; border: none; cursor: pointer; margin-top: 28px; }
     .btn:hover { background: #444; }
     @media (max-width: 600px) { .header { padding: 14px 18px; } }
@@ -27,10 +36,13 @@
 <body>
   <header class="header">
     <div class="logo">PITBIKE QUIZ</div>
+    <a href="account.html" class="profile-btn" title="Личный кабинет" aria-label="Личный кабинет">
+      <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z"/></svg>
+    </a>
   </header>
 
   <main>
-    <div id="result-content"></div>
+    <div id="result-content" class="result-card"></div>
     <a href="index.html" class="btn">На главную</a>
   </main>
 
@@ -51,8 +63,8 @@
 
     document.getElementById('result-content').innerHTML = `
       <h2>${r.title}</h2>
-      <img src="${r.image}" alt="${r.title}">
       <p>${r.description}</p>
+      <img src="${r.image}" alt="${r.title}">
     `;
 
     document.addEventListener('contextmenu', e => e.preventDefault());
