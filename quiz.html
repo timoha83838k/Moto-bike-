@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Опрос — Какой ты питбайкер?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0f1115; color: #e8e8e8; min-height: 100vh;
+      -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; border-bottom: 1px solid #222; }
+    .logo { font-weight: 800; letter-spacing: 1px; color: #ff4d4d; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+    .progress { font-size: .85rem; color: #888; margin-bottom: 8px; letter-spacing: .5px; }
+    h2 { font-size: 1.5rem; margin-bottom: 28px; line-height: 1.3; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option { background: #171a20; border: 2px solid #222; border-radius: 12px; padding: 16px 20px; font-size: 1rem; color: #e8e8e8; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+    .option:hover { border-color: #ff4d4d; background: #1c2028; }
+    @media (max-width: 600px) { .header { padding: 14px 18px; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">PITBIKE QUIZ</div>
+  </header>
+
+  <main>
+    <div class="progress">Вопрос <span id="current">1</span> из <span id="total">8</span></div>
+    <h2 id="question-text"></h2>
+    <div id="options" class="options"></div>
+  </main>
+
+  <script>
+    const RESULTS = [
+      { id: 1, title: "Результат 1", description: "Описание результата 1.", image: "images/result1.jpg" },
+      { id: 2, title: "Результат 2", description: "Описание результата 2.", image: "images/result2.jpg" },
+      { id: 3, title: "Результат 3", description: "Описание результата 3.", image: "images/result3.jpg" },
+      { id: 4, title: "Результат 4", description: "Описание результата 4.", image: "images/result4.jpg" },
+      { id: 5, title: "Результат 5", description: "Описание результата 5.", image: "images/result5.jpg" },
+      { id: 6, title: "Результат 6", description: "Описание результата 6.", image: "images/result6.jpg" },
+      { id: 7, title: "Результат 7", description: "Описание результата 7.", image: "images/result7.jpg" },
+      { id: 8, title: "Результат 8", description: "Описание результата 8.", image: "images/result8.jpg" }
+    ];
+
+    const QUESTIONS = [
+      { text: "Вопрос 1", options: [ { text: "Вариант A", resultId: 1 }, { text: "Вариант B", resultId: 2 }, { text: "Вариант C", resultId: 3 }, { text: "Вариант D", resultId: 4 } ] },
+      { text: "Вопрос 2", options: [ { text: "Вариант A", resultId: 3 }, { text: "Вариант B", resultId: 4 }, { text: "Вариант C", resultId: 5 }, { text: "Вариант D", resultId: 6 } ] },
+      { text: "Вопрос 3", options: [ { text: "Вариант A", resultId: 5 }, { text: "Вариант B", resultId: 6 }, { text: "Вариант C", resultId: 7 }, { text: "Вариант D", resultId: 8 } ] },
+      { text: "Вопрос 4", options: [ { text: "Вариант A", resultId: 7 }, { text: "Вариант B", resultId: 8 }, { text: "Вариант C", resultId: 1 }, { text: "Вариант D", resultId: 2 } ] },
+      { text: "Вопрос 5", options: [ { text: "Вариант A", resultId: 2 }, { text: "Вариант B", resultId: 3 }, { text: "Вариант C", resultId: 4 }, { text: "Вариант D", resultId: 5 } ] },
+      { text: "Вопрос 6", options: [ { text: "Вариант A", resultId: 6 }, { text: "Вариант B", resultId: 7 }, { text: "Вариант C", resultId: 8 }, { text: "Вариант D", resultId: 1 } ] },
+      { text: "Вопрос 7", options: [ { text: "Вариант A", resultId: 4 }, { text: "Вариант B", resultId: 5 }, { text: "Вариант C", resultId: 6 }, { text: "Вариант D", resultId: 7 } ] },
+      { text: "Вопрос 8", options: [ { text: "Вариант A", resultId: 8 }, { text: "Вариант B", resultId: 1 }, { text: "Вариант C", resultId: 2 }, { text: "Вариант D", resultId: 3 } ] }
+    ];
+
+    let current = 0;
+    const scores = {};
+    RESULTS.forEach(r => scores[r.id] = 0);
+
+    const qText = document.getElementById('question-text');
+    const optionsEl = document.getElementById('options');
+    const currentEl = document.getElementById('current');
+    document.getElementById('total').textContent = QUESTIONS.length;
+
+    function render() {
+      const q = QUESTIONS[current];
+      currentEl.textContent = current + 1;
+      qText.textContent = q.text;
+      optionsEl.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = opt.text;
+        btn.addEventListener('click', () => {
+          scores[opt.resultId] += 1;
+          current++;
+          if (current < QUESTIONS.length) render();
+          else finish();
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function finish() {
+      let bestId = 1, bestScore = -1;
+      for (const id in scores) {
+        if (scores[id] > bestScore) { bestScore = scores[id]; bestId = Number(id); }
+      }
+      localStorage.setItem('pitbikeResultId', bestId);
+      window.location.href = 'result.html';
+    }
+
+    render();
+
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy', e => e.preventDefault());
+    document.addEventListener('cut', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['c','a','u','s'].includes(e.key.toLowerCase())) e.preventDefault();
+    });
+    window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    let lastTouch = 0;
+    document.addEventListener('touchmove', e => {
+      if (e.touches.length > 1) {
+        const now = Date.now();
+        if (now - lastTouch < 100) e.preventDefault();
+        lastTouch = now;
+      }
+    }, { passive: false });
+  </script>
+</body>
+</html>
